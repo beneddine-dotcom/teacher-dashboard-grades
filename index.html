@@ -65,30 +65,27 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
 /* تنسيقات خاصة بالطباعة (ورقة PDF)                      */
 /* ==================================================== */
 .print-header-wrapper { display: none; }
+.print-footer-wrapper { display: none; }
 
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
   
-  /* إجبار المتصفح على طباعة الألوان */
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   
   body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
   .main { max-width: 100% !important; }
   .bar, .add, .mb, #toast, .info, .logo, .hdr, footer { display: none !important; }
   
-  /* ترويسة الطباعة (خلفية شفافة/بيضاء وإطار جميل) */
-  .print-header-wrapper { 
-    display: block !important; 
-    margin-bottom: 15px; 
-  }
+  /* ترويسة الطباعة */
+  .print-header-wrapper { display: block !important; margin-bottom: 15px; }
   
   .p-header {
     background: #fff !important; 
     color: #000 !important;
     border-radius: 10px;
     padding: 15px;
-    border: 2px solid #0b1d3a !important; /* إطار كحلي */
-    box-shadow: inset 0 0 0 2px #f0c842; /* إطار ذهبي داخلي */
+    border: 2px solid #0b1d3a !important; 
+    box-shadow: inset 0 0 0 2px #f0c842; 
   }
   
   .p-header table { width: 100%; border-collapse: collapse; }
@@ -102,49 +99,38 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
   .p-text { font-size: 14px; line-height: 1.8; color: #333 !important; }
   .p-text b { color: #000 !important; font-size: 15px; }
   
+  /* الشعار الجديد للطباعة */
   .p-logo { 
-    background: #f0c842 !important; 
+    background: #fff !important; 
     border: 2px solid #0b1d3a; 
     border-radius: 50%; 
     width: 65px; 
     height: 65px; 
-    display: inline-block; 
-    line-height: 65px; 
-    font-size: 24px; 
+    display: inline-flex; 
+    align-items: center;
+    justify-content: center;
+    font-size: 22px; 
     font-weight: bold; 
     color: #0b1d3a !important;
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
   }
+  .p-logo span { color: #f0c842 !important; margin: 0 2px; }
 
   /* تنسيق الجدول في PDF */
   .wrap { max-height: none !important; overflow: visible !important; border: 2px solid #000 !important; border-radius: 0 !important; }
   table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto; }
   
-  /* توضيح الكتابة بالأزرق الداكن/الأسود وتوحيد المسافات */
   th, td { border: 1px solid #000 !important; padding: 6px !important; color: #000 !important; font-size: 13px !important; font-weight: bold; }
   
-  th { 
-    background: #f0f0f0 !important; 
-    color: #000 !important;
-    font-size: 14px !important;
-  }
+  th { background: #f0f0f0 !important; color: #000 !important; font-size: 14px !important; }
   
   td input { color: #000 !important; font-weight: bold; text-align: center; min-height: auto !important; }
   td.nm input { text-align: right; font-weight: bold; }
   td.rn { background: #f9f9f9 !important; }
   
-  /* إلغاء التظليل الداكن للخلايا لتصبح واضحة تماماً */
   .ce, .cx, .ct, .ca { background: #fff !important; }
 
-  /* توضيح التقديرات */
-  .pill { 
-    border: 1.5px solid #000 !important; 
-    color: #000 !important; 
-    background: #fff !important;
-    padding: 2px 8px;
-    font-weight: bold;
-  }
-  
+  .pill { border: 1.5px solid #000 !important; color: #000 !important; background: #fff !important; padding: 2px 8px; font-weight: bold; }
   .n { color: #000 !important; font-weight: normal; }
   
   /* الإحصائيات */
@@ -156,7 +142,26 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
   .dist { display: grid !important; border: 2px solid #0b1d3a !important; page-break-inside: avoid; padding: 15px; border-radius: 8px !important; }
   .dr { color: #000 !important; font-weight: bold; }
   .dr .tk { border: 1px solid #000 !important; background: #eee !important; }
-  .dr .f { background: #f0c842 !important; }
+  
+  /* تذييل ورقة الطباعة */
+  .print-footer-wrapper {
+    display: block !important;
+    margin-top: 30px;
+    border-top: 2px solid #0b1d3a;
+    padding-top: 10px;
+    text-align: center;
+  }
+  .print-footer-wrapper .p-foot-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #0b1d3a;
+    margin-bottom: 4px;
+  }
+  .print-footer-wrapper .p-foot-sub {
+    font-size: 13px;
+    color: #555;
+    font-weight: bold;
+  }
 }
 </style>
 </head>
@@ -173,7 +178,7 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
           <div class="p-text">الأستاذ(ة): <b id="p-tn">.................</b></div>
         </td>
         <td class="p-center">
-          <div class="p-logo">BB</div>
+          <div class="p-logo">B<span>&</span>B</div>
         </td>
         <td class="p-left">
           <div class="p-text">المستوى: <b id="p-lv">.................</b></div>
@@ -186,12 +191,18 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
   </div>
 </div>
 
+<!-- تذييل ورقة الطباعة (يظهر في الأخير) -->
+<div class="print-footer-wrapper">
+  <div class="p-foot-title">برنامج إدراج الملاحظات 📊</div>
+  <div class="p-foot-sub">من إعداد المهندس: بن الدين بويعقوب — Beneddine Bouyakoub</div>
+</div>
+
 <div class="main">
 <div class="hdr">
  <div class="top">
   <div><h1>📊 برنامج إدراج الملاحظات</h1><p class="sub">إدخال بالكتابة أو الصوت أو الكاميرا — حساب تلقائي للمعدلات والتقديرات</p></div>
   <div class="logo">
-   <svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="19" fill="none" stroke="#f0c842" stroke-width="2"/><circle cx="21" cy="21" r="15" fill="#f0c842" opacity=".15"/><text x="21" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#f0c842" font-family="Georgia,serif">BB</text></svg>
+   <svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="19" fill="none" stroke="#f0c842" stroke-width="2"/><circle cx="21" cy="21" r="15" fill="#f0c842" opacity=".15"/><text x="21" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#f0c842" font-family="Georgia,serif">B&B</text></svg>
    <div class="t">من إعداد المهندس<br><b>بن الدين بويعقوب</b><i>Eng. Beneddine Bouyakoub</i></div>
   </div>
  </div>
@@ -324,7 +335,9 @@ function stats(){const a=rows.map(avg).filter(x=>x!=null),n=a.length;if(!n){$('s
  const m=a.reduce((x,y)=>x+y,0)/n,sd=Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/n),ps=a.filter(x=>x>=10).length,gm=gr(m);
  const c=(v,l,col)=>`<div class="sc"><b style="color:${col||'inherit'}">${v}</b><span>${l}</span></div>`;
  $('st').innerHTML=c(n,'👥 عدد التلاميذ')+c(m.toFixed(2),'📊 المتوسط العام',gm[4])+c(Math.max(...a).toFixed(2),'⬆️ أعلى معدل','#27ae60')+c(Math.min(...a).toFixed(2),'⬇️ أدنى معدل','#c0392b')+c(Math.round(ps/n*100)+'%','✅ نسبة النجاح','#2980b9')+c(a.filter(x=>x>=17).length,'🌟 ممتاز','#27ae60')+c(n-ps,'❌ دون 10','#c0392b')+c(sd.toFixed(2),'📐 الانحراف المعياري');
- let acc=0,stops=[],h='<div><b style="font-size:13px">📊 توزيع التقديرات</b>';G.forEach(g=>{const k=a.filter(x=>x>=g[0]&&x<g[1]).length,w=k/n*100;h+=`<div class="dr"><span class="l">${g[2]}</span><div class="tk"><div class="f" style="width:${w}%;background:${g[4]}"></div></div><b>${k}</b></div>`;if(k){stops.push(`${g[4]} ${acc}% ${acc+w}%`);acc+=w}});
+ let acc=0,stops=[],h='<div><b style="font-size:13px">📊 توزيع التقديرات</b>';G.forEach(g=>{const k=a.filter(x=>x>=g[0]&&x<g[1]).length,w=k/n*100;
+ // تم توحيد ألوان الأشرطة مع ألوان الدائرة
+ h+=`<div class="dr"><span class="l">${g[2]}</span><div class="tk"><div class="f" style="width:${w}%;background:${g[4]}"></div></div><b>${k}</b></div>`;if(k){stops.push(`${g[4]} ${acc}% ${acc+w}%`);acc+=w}});
  $('ds').innerHTML=h+`</div><div class="pie" style="background:conic-gradient(${stops.join(',')})"></div>`;$('ds').style.display='grid'}
 
 /* حفظ وطباعة */
