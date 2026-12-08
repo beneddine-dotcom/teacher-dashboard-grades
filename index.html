@@ -56,6 +56,7 @@ td.v{text-align:center;padding:4px 6px;white-space:nowrap}
 textarea{width:100%;height:180px;padding:10px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:13px monospace}
 .mbt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:flex-end}
 .prog{height:6px;background:var(--bd);border-radius:4px;overflow:hidden;margin:6px 0;display:none}.prog div{height:100%;width:0;background:var(--gd);transition:width .3s}
+.vw{position:relative;border-radius:12px;overflow:hidden;background:#000}.vw video{width:100%;display:block;max-height:60vh;object-fit:cover}.fr{position:absolute;inset:8%;border:2px dashed var(--gd);border-radius:10px;pointer-events:none}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--nv);color:var(--gd);padding:9px 18px;border-radius:12px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:10}
 #toast.on{opacity:1}
 footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
@@ -86,7 +87,7 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
 <div class="bar">
  <select id="fm" onchange="body();save()"><option value="std">تقييم + فروض + اختبار</option><option value="oral">تقييم + أعمال + فروض + اختبار</option></select>
  <button class="b mic" id="micB" onclick="mic()">🎤 إملاء صوتي</button>
- <button class="b p" onclick="$('cam').click()">📷 قراءة بالكاميرا</button>
+ <button class="b p" onclick="camOpen()">📷 قراءة بالكاميرا</button>
  <button class="b" onclick="openM('names')">👥 لصق الأسماء</button>
  <button class="b" onclick="openM('data')">📋 لصق بيانات</button>
  <button class="b" onclick="copyNames()">📄 نسخ الأسماء</button>
@@ -111,6 +112,7 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
  <div class="mbt"><button class="b" onclick="closeM()">إلغاء</button><button class="b p" id="ok"></button></div>
 </div></div>
 <div id="toast"></div>
+<div class="mb" id="cm"><div class="md"><h3>📷 صوّر ورقة العلامات</h3><p>ضع الورقة داخل الإطار مع إضاءة جيدة ثم اضغط «التقاط».</p><div class="vw"><video id="vid" autoplay playsinline muted></video><div class="fr"></div></div><div class="mbt"><button class="b" onclick="camClose()">إلغاء</button><button class="b" onclick="camClose();$('cam').click()">🖼️ من المعرض</button><button class="b p" onclick="camShot()">📸 التقاط</button></div></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -154,6 +156,10 @@ function loadT(){return window.Tesseract?Promise.resolve():new Promise((ok,no)=>
 function prep(file){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){let g=.3*p[i]+.59*p[i+1]+.11*p[i+2];g=g>150?255:g<90?0:(g-90)*4.25;p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);ok(c)};im.src=URL.createObjectURL(file)})}
 async function ocr(file){if(!file)return;openM('ocr','');$('pg').style.display='block';const bar=$('pg').firstElementChild;$('ta').placeholder='⏳ جارٍ تحليل الصورة…';try{await loadT();const img=await prep(file);const r=await Tesseract.recognize(img,'ara+eng',{logger:m=>{if(m.progress)bar.style.width=Math.round(m.progress*100)+'%'}});$('ta').value=r.data.text.split('\n').map(l=>l.trim().replace(/\s+(?=\d)/g,'\t').replace(/(\d)\s+/g,'$1\t')).filter(l=>l.length>1).join('\n');$('pg').style.display='none';toast('✅ تمت القراءة — راجع النص')}catch(e){$('pg').style.display='none';$('ta').placeholder='';toast('تعذّرت القراءة، حاول بصورة أوضح')}}
 
+let stream=null;
+async function camOpen(){if(!navigator.mediaDevices?.getUserMedia)return $('cam').click();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});$('vid').srcObject=stream;$('cm').classList.add('open')}catch(e){toast('لم يُسمح بالكاميرا — اختر صورة');$('cam').click()}}
+function camClose(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('cm').classList.remove('open')}
+function camShot(){const v=$('vid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);camClose();c.toBlob(b=>ocr(b),'image/jpeg',.95)}
 /* الصوت */
 const W={'صفر':0,'واحد':1,'اثنان':2,'اثنين':2,'ثلاثة':3,'اربعة':4,'أربعة':4,'خمسة':5,'ستة':6,'سبعة':7,'ثمانية':8,'تسعة':9,'عشرة':10,'عشرين':20};
 document.addEventListener('focusin',e=>{if(e.target.matches('#grid input'))mark(e.target)});
@@ -165,7 +171,7 @@ function speech(t){t=t.trim();const s=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧�
  if(/امسح|مسح/.test(s)){if(cur)setCell(cur,'');return}
  const nums=(s.match(/\d+(\.\d+)?/g)||[]).map(Number).filter(v=>v<=20);
  if(!cur)mark(numInputs().find(x=>x.value==='')||numInputs()[0]);
- if(!nums.length){if(cur?.dataset.f==='name'){setCell(cur,t);step(1)}else toast('لم أفهم: '+t);return}
+ if(!nums.length){const nm=t.replace(/[.،,!؟?]+$/,'').trim();if(!nm)return;let i=rows.findIndex(r=>'r'+r.id===cur.closest('tr').id);if(rows[i].name&&cur.dataset.f!=='name'){i=rows.findIndex((r,k)=>k>i&&!r.name);if(i<0){ensure(rows.length+1);body();i=rows.length-1}}const row=$('r'+rows[i].id);setCell(row.querySelector('[data-f=name]'),nm);mark(row.querySelector('input[type=number]'));toast('👤 '+nm);return}
  if(cur.dataset.f==='name')step(1);
  nums.forEach(v=>{if(cur.type!=='number')step(1);setCell(cur,v);const a=numInputs();const nx=a[a.indexOf(cur)+1];if(nx)mark(nx);else{addRows(1);mark(numInputs()[a.length])}});
  toast('🎤 '+nums.join(' · '))}
