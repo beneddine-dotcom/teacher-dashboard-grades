@@ -62,109 +62,110 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
 @media(max-width:600px){.dist{grid-template-columns:1fr}.pie{margin:auto}}
 
 /* ==================================================== */
-/* تنسيقات خاصة بالطباعة (ورقة PDF)                      */
+/* تنسيقات خاصة بالطباعة (ورقة PDF عمودية)               */
 /* ==================================================== */
 .print-header-wrapper { display: none; }
 .print-footer-wrapper { display: none; }
 
 @media print {
-  @page { size: A4 landscape; margin: 10mm; }
+  /* تحويل الورقة إلى عمودية A4 وتقليل الهوامش لاستيعاب الجدول */
+  @page { size: A4 portrait; margin: 5mm 8mm; }
   
-  /* إجبار المتصفح على طباعة الألوان والخلفيات */
+  /* إجبار المتصفح على طباعة الألوان */
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   
   body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
   .main { max-width: 100% !important; }
   .bar, .add, .mb, #toast, .info, .logo, .hdr, footer { display: none !important; }
   
-  /* ترويسة الطباعة الأنيقة */
+  /* ترويسة الطباعة */
   .print-header-wrapper { 
     display: block !important; 
-    margin-bottom: 20px; 
+    margin-bottom: 10px; 
     background: #fff;
-    border: 2px solid #0b1d3a; /* إطار كحلي */
-    border-radius: 12px;
-    padding: 15px;
-    position: relative;
-    box-shadow: inset 0 0 0 2px #f0c842; /* إطار ذهبي داخلي */
+    border: 2px solid #0b1d3a;
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: inset 0 0 0 1px #f0c842;
   }
   
   .p-header table { width: 100%; border-collapse: collapse; }
   .p-header td { vertical-align: middle; border: none !important; padding: 0 !important; }
   
-  .p-right { text-align: right; width: 35%; }
-  .p-center { text-align: center; width: 30%; }
-  .p-left { text-align: left; width: 35%; }
+  .p-right { text-align: right; width: 40%; }
+  .p-center { text-align: center; width: 20%; }
+  .p-left { text-align: left; width: 40%; }
   
-  .p-title { color: #0b1d3a !important; font-size: 22px; font-weight: 900; margin-bottom: 8px; border-bottom: 2px dashed #f0c842; display: inline-block; padding-bottom: 4px; }
-  .p-text { font-size: 14px; line-height: 1.9; color: #333 !important; font-weight: 600; }
-  .p-text b { color: #0b1d3a !important; font-size: 16px; }
+  .p-title { color: #0b1d3a !important; font-size: 18px; font-weight: 900; margin-bottom: 5px; display: inline-block; }
+  .p-text { font-size: 12px; line-height: 1.6; color: #333 !important; font-weight: 600; }
+  .p-text b { color: #0b1d3a !important; font-size: 13px; }
   
-  /* الشعار الجديد والأنيق */
   .p-logo { 
     background: #0b1d3a !important; 
-    border: 3px solid #f0c842; 
+    border: 2px solid #f0c842; 
     border-radius: 50%; 
-    width: 80px; 
-    height: 80px; 
+    width: 60px; 
+    height: 60px; 
     display: inline-flex; 
     align-items: center;
     justify-content: center;
-    font-size: 24px; 
+    font-size: 18px; 
     font-weight: 900; 
     color: #fff !important;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
   }
-  .p-logo span { color: #f0c842 !important; margin: 0 3px; font-family: serif; }
+  .p-logo span { color: #f0c842 !important; margin: 0 2px; font-family: serif; }
 
-  /* تنسيق الجدول في PDF */
-  .wrap { max-height: none !important; overflow: visible !important; border: 2px solid #000 !important; border-radius: 0 !important; }
+  /* تصغير حجم الجدول والخطوط ليتسع في الورقة العمودية */
+  .wrap { max-height: none !important; overflow: visible !important; border: 1.5px solid #000 !important; border-radius: 0 !important; }
   table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto; }
   
-  th, td { border: 1px solid #000 !important; padding: 8px !important; color: #000 !important; font-size: 14px !important; font-weight: bold; }
+  th, td { border: 1px solid #000 !important; padding: 4px 2px !important; color: #000 !important; font-size: 11px !important; font-weight: bold; text-align: center; }
   
-  th { background: #0b1d3a !important; color: #fff !important; font-size: 15px !important; }
+  th { background: #0b1d3a !important; color: #fff !important; font-size: 11px !important; }
   
-  td input { color: #000 !important; font-weight: bold; text-align: center; min-height: auto !important; }
+  td input { color: #000 !important; font-weight: bold; text-align: center; min-height: auto !important; font-size: 12px !important;}
   td.nm input { text-align: right; font-weight: bold; }
-  td.rn { background: #f0f0f0 !important; font-weight: bold; }
+  td.rn { background: #f0f0f0 !important; font-weight: bold; width: 15px; }
   
   .ce, .cx, .ct, .ca { background: #fff !important; }
 
-  .pill { border: 1.5px solid #000 !important; color: #000 !important; background: #fff !important; padding: 3px 10px; font-weight: bold; }
-  .n { color: #000 !important; font-weight: normal; }
+  /* إظهار ألوان التقديرات في الجدول لتبدو واضحة (اختياري) */
+  .pill { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; padding: 2px 4px; font-weight: bold; font-size: 10px !important;}
+  .n { color: #000 !important; font-weight: normal; font-size: 10px !important;}
   
-  /* الإحصائيات وتوزيع التقديرات */
-  .stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 10px; page-break-inside: avoid; margin-top: 20px; }
-  .sc { border: 2px solid #0b1d3a !important; padding: 12px; border-radius: 8px !important; background: #fff !important; }
-  .sc b { color: #0b1d3a !important; font-size: 22px; }
-  .sc span { color: #333 !important; font-weight: bold; font-size: 13px; }
+  /* الإحصائيات وتوزيع التقديرات (ألوان الدائرة والأشرطة) */
+  .stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 6px; page-break-inside: avoid; margin-top: 15px; }
+  .sc { border: 1.5px solid #0b1d3a !important; padding: 6px; border-radius: 6px !important; background: #fff !important; }
+  .sc b { color: #0b1d3a !important; font-size: 16px; }
+  .sc span { color: #333 !important; font-weight: bold; font-size: 10px; }
   
-  .dist { display: grid !important; border: 2px solid #0b1d3a !important; page-break-inside: avoid; padding: 15px; border-radius: 8px !important; background: #fff !important; }
-  .dr { color: #000 !important; font-weight: bold; font-size: 14px; }
-  .dr .tk { border: 1px solid #000 !important; background: #eee !important; }
-  .pie { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .dist { display: grid !important; border: 1.5px solid #0b1d3a !important; page-break-inside: avoid; padding: 10px; border-radius: 6px !important; background: #fff !important; margin-top: 10px; grid-template-columns: 1fr 120px; }
+  .dr { color: #000 !important; font-weight: bold; font-size: 11px; margin: 2px 0; }
+  .dr .tk { border: 1px solid #000 !important; background: #eee !important; height: 10px; }
+  
+  /* تفعيل طباعة ألوان الدائرة والأشرطة */
+  .pie { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; width: 120px; height: 120px; }
+  .dr .f { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   
   /* تذييل ورقة الطباعة */
   .print-footer-wrapper {
     display: block !important;
-    margin-top: 30px;
+    margin-top: 15px;
     border-top: 2px solid #0b1d3a;
-    padding-top: 12px;
+    padding-top: 8px;
     text-align: center;
     page-break-after: avoid;
   }
   .print-footer-wrapper .p-foot-title {
-    font-size: 18px;
+    font-size: 14px;
     font-weight: 900;
     color: #0b1d3a;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
   .print-footer-wrapper .p-foot-sub {
-    font-size: 14px;
+    font-size: 11px;
     color: #333;
     font-weight: bold;
-    letter-spacing: 0.5px;
   }
 }
 </style>
@@ -182,7 +183,6 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
           <div class="p-text">الأستاذ(ة): <b id="p-tn">.................</b></div>
         </td>
         <td class="p-center">
-          <!-- الشعار الجديد الأنيق -->
           <div class="p-logo">B<span>&</span>B</div>
         </td>
         <td class="p-left">
@@ -196,7 +196,7 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
   </div>
 </div>
 
-<!-- تذييل ورقة الطباعة (يظهر في الأخير) -->
+<!-- تذييل ورقة الطباعة -->
 <div class="print-footer-wrapper">
   <div class="p-foot-title">برنامج إدراج الملاحظات 📊</div>
   <div class="p-foot-sub">تم إنشاؤه بواسطة: بن الدين بويعقوب (Eng. Beneddine Bouyakoub)</div>
