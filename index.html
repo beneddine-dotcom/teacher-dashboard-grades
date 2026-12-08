@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>برنامج إدراج الملاحظات</title>
-<meta name="claude:search" content="تطبيق لإدخال علامات التلاميذ وحساب المعدلات والتقديرات والإحصائيات تلقائياً. يدعم الإملاء بالصوت، وقراءة العلامات بالكاميرا، ولصق قائمة الأسماء. واجهة عربية بألوان كحلي وذهبي مع جدول ولوحة إحصائيات. يشبه دفتر النقاط أو كشف العلامات.">
 <style>
 :root{--bg:#e8edf5;--card:#fff;--tx:#1d2733;--mu:#6b7785;--bd:#dfe4ec;--nv:#0b1d3a;--gd:#f0c842;--hl:rgba(240,200,66,.14);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1520;--card:#1a2230;--tx:#e6ebf2;--mu:#93a0b0;--bd:#2c3747}}
@@ -62,66 +61,121 @@ textarea{width:100%;height:180px;padding:10px;border:2px solid var(--bd);border-
 footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
 @media(max-width:600px){.dist{grid-template-columns:1fr}.pie{margin:auto}}
 
-/* تنسيقات خاصة بالطباعة (ورقة PDF) */
-.print-header { display: none; }
+/* ==================================================== */
+/* تنسيقات خاصة بالطباعة (ورقة PDF)                      */
+/* ==================================================== */
+.print-header-wrapper { display: none; }
 
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
+  
+  /* إجبار المتصفح على طباعة الألوان */
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  
   body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
   .main { max-width: 100% !important; }
-  .bar, .add, .mb, #toast, .info, .logo { display: none !important; }
-  .hdr { display: none !important; } /* إخفاء الترويسة الإلكترونية */
+  .bar, .add, .mb, #toast, .info, .logo, .hdr, footer { display: none !important; }
   
   /* إظهار ترويسة الطباعة */
-  .print-header { 
-    display: flex !important; 
-    justify-content: space-between; 
-    align-items: center;
-    border-bottom: 2px solid #000; 
-    padding-bottom: 10px; 
-    margin-bottom: 20px; 
-    color: #000 !important;
+  .print-header-wrapper { 
+    display: block !important; 
+    margin-bottom: 15px; 
   }
-  .print-header .right-side { text-align: right; font-size: 16px; line-height: 1.6; }
-  .print-header .right-side b { font-size: 20px; display: block; margin-bottom: 5px; }
-  .print-header .left-side { text-align: left; font-size: 16px; line-height: 1.6; font-weight: bold; }
-  .print-logo { display: block !important; margin: 0 auto; width: 50px; height: 50px; }
+  
+  .p-header {
+    background: #0b1d3a !important; /* أزرق كحلي داكن */
+    color: #fff !important;
+    border-radius: 10px;
+    padding: 15px;
+    border: 2px solid #f0c842; /* إطار ذهبي */
+  }
+  
+  .p-header table { width: 100%; border-collapse: collapse; }
+  .p-header td { vertical-align: middle; border: none !important; padding: 0 !important; }
+  
+  .p-right { text-align: right; width: 35%; }
+  .p-center { text-align: center; width: 30%; }
+  .p-left { text-align: left; width: 35%; }
+  
+  .p-title { color: #f0c842 !important; font-size: 20px; font-weight: bold; margin-bottom: 8px; }
+  .p-text { font-size: 14px; line-height: 1.6; }
+  .p-text b { color: #f0c842 !important; }
+  
+  .p-logo { 
+    background: rgba(255,255,255,0.1); 
+    border: 1px solid #f0c842; 
+    border-radius: 50%; 
+    width: 60px; 
+    height: 60px; 
+    display: inline-block; 
+    line-height: 60px; 
+    font-size: 24px; 
+    font-weight: bold; 
+    color: #f0c842 !important;
+  }
 
-  .wrap { max-height: none !important; overflow: visible !important; border: 2px solid #000 !important; border-radius: 0 !important; }
+  /* تنسيق الجدول */
+  .wrap { max-height: none !important; overflow: visible !important; border: 1px solid #000 !important; border-radius: 0 !important; }
   table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto; }
-  th, td { border: 1px solid #000 !important; padding: 6px !important; color: #000 !important; font-size: 14px !important; }
-  th { background: #f0f0f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  th, td { border: 1px solid #000 !important; padding: 5px !important; color: #000 !important; font-size: 12px !important; }
+  
+  th { 
+    background: #0b1d3a !important; 
+    color: #fff !important;
+  }
+  
   td input { color: #000 !important; font-weight: bold; text-align: center; min-height: auto !important; }
   td.nm input { text-align: right; font-weight: bold; }
-  td.rn { font-weight: bold; }
-  .pill { border: 1px solid #000; color: #000 !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 10px; page-break-inside: avoid; margin-top: 20px; }
-  .sc { border: 1px solid #000 !important; padding: 10px; border-radius: 0 !important; }
-  .sc b { color: #000 !important; }
-  .dist { display: grid !important; border: 1px solid #000 !important; page-break-inside: avoid; padding: 10px; border-radius: 0 !important; }
-  .dr .tk { border: 1px solid #000; }
-  .dr .f { background: #000 !important; }
-  footer { color: #000 !important; border-top: 1px solid #000; padding-top: 10px; margin-top: 20px; }
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  td.rn { font-weight: bold; background: #eee !important; }
+  
+  /* ألوان الخلايا */
+  .ce { background: #e8f4f8 !important; }
+  .cx { background: #fff4e6 !important; }
+  .ct { background: #e6f9f0 !important; }
+  .ca { background: #fff9d6 !important; }
+
+  /* التقديرات */
+  .pill { 
+    border: 1px solid #333 !important; 
+    color: #fff !important; 
+    padding: 2px 6px;
+  }
+  
+  /* الإحصائيات */
+  .stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 8px; page-break-inside: avoid; margin-top: 15px; }
+  .sc { border: 1px solid #0b1d3a !important; padding: 10px; border-radius: 8px !important; background: #fff !important; }
+  .sc b { color: #0b1d3a !important; }
+  
+  .dist { display: grid !important; border: 1px solid #0b1d3a !important; page-break-inside: avoid; padding: 10px; border-radius: 8px !important; }
+  .dr .tk { border: 1px solid #ccc !important; background: #eee !important; }
+  .dr .f { opacity: 1 !important; }
 }
 </style>
 </head>
 <body>
 
-<!-- ترويسة الطباعة (تظهر فقط عند الطباعة) -->
-<div class="print-header">
-    <div class="right-side">
-        <b id="p-sn">المؤسسة</b>
-        <span>الأستاذ(ة): <span id="p-tn">الاسم</span></span><br>
-        <span>المستوى: <span id="p-lv">المستوى</span> | القسم: <span id="p-cl">القسم</span></span>
-    </div>
-    <div class="center-side">
-        <svg class="print-logo" viewBox="0 0 42 42"><circle cx="21" cy="21" r="19" fill="none" stroke="#000" stroke-width="2"/><text x="21" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="#000" font-family="Georgia,serif">BB</text></svg>
-    </div>
-    <div class="left-side">
-        <span>الفصل: <span id="p-sem">الفصل</span></span><br>
-        <span>التاريخ: <span id="p-dt">التاريخ</span></span>
-    </div>
+<!-- الترويسة المخصصة للطباعة فقط -->
+<div class="print-header-wrapper">
+  <div class="p-header">
+    <table>
+      <tr>
+        <td class="p-right">
+          <div class="p-title">📊 كشف نقاط التلاميذ</div>
+          <div class="p-text">المؤسسة: <b id="p-sn">.................</b></div>
+          <div class="p-text">الأستاذ(ة): <b id="p-tn">.................</b></div>
+        </td>
+        <td class="p-center">
+          <div class="p-logo">BB</div>
+        </td>
+        <td class="p-left">
+          <div class="p-text">المستوى: <b id="p-lv">.................</b></div>
+          <div class="p-text">القسم: <b id="p-cl">.................</b></div>
+          <div class="p-text">الفصل: <b id="p-sem">.................</b></div>
+          <div class="p-text">التاريخ: <b id="p-dt">.................</b></div>
+        </td>
+      </tr>
+    </table>
+  </div>
 </div>
 
 <div class="main">
@@ -269,22 +323,30 @@ function stats(){const a=rows.map(avg).filter(x=>x!=null),n=a.length;if(!n){$('s
 function save(){try{localStorage.setItem('grades_v2',JSON.stringify({rows,nid,fm:F(),tn:$('tn').value,sn:$('sn').value,sem:$('sem').value,lv:$('lv').value,cl:$('cl').value}))}catch(_){}}
 
 function printPDF(){
-    // نسخ البيانات إلى الترويسة الخاصة بالطباعة قبل فتح النافذة
-    $('p-sn').textContent = $('sn').value || '.................................................';
-    $('p-tn').textContent = $('tn').value || '.................................................';
+    // نسخ البيانات إلى الترويسة الخاصة بالطباعة
+    $('p-sn').textContent = $('sn').value || '.................';
+    $('p-tn').textContent = $('tn').value || '.................';
     
     const lvEl = $('lv');
-    $('p-lv').textContent = lvEl.options[lvEl.selectedIndex].text || '...................';
-    $('p-cl').textContent = $('cl').value || '...................';
+    $('p-lv').textContent = lvEl.options[lvEl.selectedIndex].text || '.................';
+    $('p-cl').textContent = $('cl').value || '.................';
     
     const semEl = $('sem');
     $('p-sem').textContent = semEl.options[semEl.selectedIndex].text;
     
     const d = new Date($('dt').value);
-    $('p-dt').textContent = isNaN(d) ? '...................' : d.toLocaleDateString('ar-DZ');
+    $('p-dt').textContent = isNaN(d) ? '.................' : d.toLocaleDateString('ar-DZ');
 
-    // استدعاء الطباعة
+    // إخفاء الترويسة الأصلية مؤقتاً لتجنب التكرار
+    document.querySelector('.hdr').style.display = 'none';
+    
+    // فتح نافذة الطباعة
     window.print();
+    
+    // إرجاع الترويسة بعد إغلاق نافذة الطباعة
+    setTimeout(() => {
+        document.querySelector('.hdr').style.display = 'block';
+    }, 1000);
 }
 
 (function(){$('dt').value=new Date().toISOString().split('T')[0];let d=null;try{d=JSON.parse(localStorage.getItem('grades_v2'))}catch(_){}
