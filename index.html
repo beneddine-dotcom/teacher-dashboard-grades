@@ -76,18 +76,19 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
   .main { max-width: 100% !important; }
   .bar, .add, .mb, #toast, .info, .logo, .hdr, footer { display: none !important; }
   
-  /* إظهار ترويسة الطباعة */
+  /* ترويسة الطباعة (خلفية شفافة/بيضاء وإطار جميل) */
   .print-header-wrapper { 
     display: block !important; 
     margin-bottom: 15px; 
   }
   
   .p-header {
-    background: #0b1d3a !important; /* أزرق كحلي داكن */
-    color: #fff !important;
+    background: #fff !important; 
+    color: #000 !important;
     border-radius: 10px;
     padding: 15px;
-    border: 2px solid #f0c842; /* إطار ذهبي */
+    border: 2px solid #0b1d3a !important; /* إطار كحلي */
+    box-shadow: inset 0 0 0 2px #f0c842; /* إطار ذهبي داخلي */
   }
   
   .p-header table { width: 100%; border-collapse: collapse; }
@@ -97,58 +98,65 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
   .p-center { text-align: center; width: 30%; }
   .p-left { text-align: left; width: 35%; }
   
-  .p-title { color: #f0c842 !important; font-size: 20px; font-weight: bold; margin-bottom: 8px; }
-  .p-text { font-size: 14px; line-height: 1.6; }
-  .p-text b { color: #f0c842 !important; }
+  .p-title { color: #0b1d3a !important; font-size: 22px; font-weight: bold; margin-bottom: 8px; }
+  .p-text { font-size: 14px; line-height: 1.8; color: #333 !important; }
+  .p-text b { color: #000 !important; font-size: 15px; }
   
   .p-logo { 
-    background: rgba(255,255,255,0.1); 
-    border: 1px solid #f0c842; 
+    background: #f0c842 !important; 
+    border: 2px solid #0b1d3a; 
     border-radius: 50%; 
-    width: 60px; 
-    height: 60px; 
+    width: 65px; 
+    height: 65px; 
     display: inline-block; 
-    line-height: 60px; 
+    line-height: 65px; 
     font-size: 24px; 
     font-weight: bold; 
-    color: #f0c842 !important;
+    color: #0b1d3a !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
   }
 
-  /* تنسيق الجدول */
-  .wrap { max-height: none !important; overflow: visible !important; border: 1px solid #000 !important; border-radius: 0 !important; }
+  /* تنسيق الجدول في PDF */
+  .wrap { max-height: none !important; overflow: visible !important; border: 2px solid #000 !important; border-radius: 0 !important; }
   table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto; }
-  th, td { border: 1px solid #000 !important; padding: 5px !important; color: #000 !important; font-size: 12px !important; }
+  
+  /* توضيح الكتابة بالأزرق الداكن/الأسود وتوحيد المسافات */
+  th, td { border: 1px solid #000 !important; padding: 6px !important; color: #000 !important; font-size: 13px !important; font-weight: bold; }
   
   th { 
-    background: #0b1d3a !important; 
-    color: #fff !important;
+    background: #f0f0f0 !important; 
+    color: #000 !important;
+    font-size: 14px !important;
   }
   
   td input { color: #000 !important; font-weight: bold; text-align: center; min-height: auto !important; }
   td.nm input { text-align: right; font-weight: bold; }
-  td.rn { font-weight: bold; background: #eee !important; }
+  td.rn { background: #f9f9f9 !important; }
   
-  /* ألوان الخلايا */
-  .ce { background: #e8f4f8 !important; }
-  .cx { background: #fff4e6 !important; }
-  .ct { background: #e6f9f0 !important; }
-  .ca { background: #fff9d6 !important; }
+  /* إلغاء التظليل الداكن للخلايا لتصبح واضحة تماماً */
+  .ce, .cx, .ct, .ca { background: #fff !important; }
 
-  /* التقديرات */
+  /* توضيح التقديرات */
   .pill { 
-    border: 1px solid #333 !important; 
-    color: #fff !important; 
-    padding: 2px 6px;
+    border: 1.5px solid #000 !important; 
+    color: #000 !important; 
+    background: #fff !important;
+    padding: 2px 8px;
+    font-weight: bold;
   }
   
-  /* الإحصائيات */
-  .stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 8px; page-break-inside: avoid; margin-top: 15px; }
-  .sc { border: 1px solid #0b1d3a !important; padding: 10px; border-radius: 8px !important; background: #fff !important; }
-  .sc b { color: #0b1d3a !important; }
+  .n { color: #000 !important; font-weight: normal; }
   
-  .dist { display: grid !important; border: 1px solid #0b1d3a !important; page-break-inside: avoid; padding: 10px; border-radius: 8px !important; }
-  .dr .tk { border: 1px solid #ccc !important; background: #eee !important; }
-  .dr .f { opacity: 1 !important; }
+  /* الإحصائيات */
+  .stats { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 10px; page-break-inside: avoid; margin-top: 20px; }
+  .sc { border: 2px solid #0b1d3a !important; padding: 12px; border-radius: 8px !important; background: #fff !important; }
+  .sc b { color: #0b1d3a !important; font-size: 20px; }
+  .sc span { color: #333 !important; font-weight: bold; font-size: 12px; }
+  
+  .dist { display: grid !important; border: 2px solid #0b1d3a !important; page-break-inside: avoid; padding: 15px; border-radius: 8px !important; }
+  .dr { color: #000 !important; font-weight: bold; }
+  .dr .tk { border: 1px solid #000 !important; background: #eee !important; }
+  .dr .f { background: #f0c842 !important; }
 }
 </style>
 </head>
