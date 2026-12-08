@@ -94,7 +94,7 @@ footer{text-align:center;font-size:11px;color:var(--mu);margin:16px 0 4px}
  <button class="b" onclick="copyAll()">📤 نسخ النتائج</button>
  <button class="b" onclick="addRows(5)">➕ 5 صفوف</button>
  <button class="b d" id="clr" onclick="clearAll()">🗑️ مسح الكل</button>
- <div class="vh" id="vh">🎙️ أنا أستمع… قل العلامات مثل «12 14.5 16» لتعبئة الصف، أو «التالي» / «السابق» / «امسح». الخلية المحددة باللون الذهبي.</div>
+ <div class="vh" id="vh">🎙️ أنا أستمع… قل العلامات مثل «12 14.5 16» لتعبئة الصف، أو الاسم ثم العلامات «محمد 12 14 ونص 16»، أو «التالي» / «السابق» / «امسح». الخلية المحددة باللون الذهبي. <b id="it" style="color:var(--gd)"></b></div>
  <input type="file" id="cam" accept="image/*" capture="environment" hidden onchange="ocr(this.files[0]);this.value=''">
 </div>
 
@@ -161,22 +161,38 @@ async function camOpen(){if(!navigator.mediaDevices?.getUserMedia)return $('cam'
 function camClose(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('cm').classList.remove('open')}
 function camShot(){const v=$('vid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);camClose();c.toBlob(b=>ocr(b),'image/jpeg',.95)}
 /* الصوت */
-const W={'صفر':0,'واحد':1,'اثنان':2,'اثنين':2,'ثلاثة':3,'اربعة':4,'أربعة':4,'خمسة':5,'ستة':6,'سبعة':7,'ثمانية':8,'تسعة':9,'عشرة':10,'عشرين':20};
+const U={'صفر':0,'واحد':1,'وحده':1,'احد':1,'احدي':1,'اثنان':2,'اثنين':2,'اثنا':2,'اثني':2,'زوج':2,'ثلاثه':3,'ثلاث':3,'تلاته':3,'اربعه':4,'اربع':4,'ربعه':4,'خمسه':5,'خمس':5,'سته':6,'ست':6,'سبعه':7,'سبع':7,'ثمانيه':8,'ثماني':8,'ثمان':8,'ثمنيه':8,'تمنيه':8,'تسعه':9,'تسع':9,'عشره':10,'عشر':10,'عشرين':20,'عشرون':20,'حداش':11,'حداشر':11,'ثناش':12,'طناش':12,'ثلطاش':13,'تلطاش':13,'ربعطاش':14,'خمسطاش':15,'سطاش':16,'سبعطاش':17,'ثمنطاش':18,'تمنطاش':18,'تسعطاش':19};
+const nk=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'');
+const val=w=>/^\d+(\.\d+)?$/.test(w)?+w:U[w]!=null?U[w]:null;
+function parse(t){const tk=t.replace(/٫/g,'.').replace(/(?<!\d)\.|\.(?!\d)/g,' ').replace(/[،,!؟?:;"«»()]/g,' ').trim().split(/\s+/).filter(Boolean);const nums=[],name=[];let cmd=null;
+ for(let i=0;i<tk.length;i++){const w=nk(tk[i]),nx=nk(tk[i+1]||''),last=nums.length-1;
+  if(/^(التالي|بعده|بعدها|التاليه)$/.test(w)){cmd='next';continue}
+  if(/^(السابق|رجوع|ارجع|قبله)$/.test(w)){cmd='prev';continue}
+  if(/^(امسح|مسح|احذف)$/.test(w)){cmd='clear';continue}
+  if(w==='و'&&last>=0)continue;
+  if(/^(و?نص|و?نصف)$/.test(w)&&last>=0){nums[last]+=.5;continue}
+  if(/^و?ربع$/.test(w)&&last>=0){nums[last]+=.25;continue}
+  if(w==='الا'&&/^ربع$/.test(nx)&&last>=0){nums[last]-=.25;i++;continue}
+  if(/^(فاصله|فاصل|فاصلت|نقطه|فاصله)$/.test(w)&&last>=0&&val(nx)!=null){nums[last]=parseFloat(Math.trunc(nums[last])+'.'+String(val(nx)));i++;continue}
+  if(/^(النقطه|العلامه|علامه|نقطه|المعدل)$/.test(w)&&val(nx)!=null)continue;
+  let v=val(w);if(v==null&&w.length>2&&w[0]==='و')v=val(w.slice(1));
+  if(v!=null){if(v>=1&&v<=9&&/^عشر[ه]?$/.test(nx)){v+=10;i++}nums.push(v);continue}
+  name.push(tk[i])}
+ return{nums:nums.filter(v=>v>=0&&v<=20),name:name.join(' '),cmd}}
 document.addEventListener('focusin',e=>{if(e.target.matches('#grid input'))mark(e.target)});
 function mark(el){cur?.classList.remove('cur');cur=el;el?.classList.add('cur');el?.scrollIntoView({block:'nearest'})}
 function numInputs(){return[...document.querySelectorAll('#grid input[type=number]')]}
 function step(d){const a=[...document.querySelectorAll('#grid input')];let i=a.indexOf(cur)+d;if(i>=a.length){addRows(1);return step(0)}mark(a[Math.max(0,i)])}
-function speech(t){t=t.trim();const s=t.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/(\d+)\s*(فاصلة|فاصل|نقطة)\s*(\d+)/g,'$1.$3').replace(/(\d+)\s*و\s*نص(ف)?/g,'$1.5').replace(/(\d+)\s*و\s*ربع/g,'$1.25').replace(/\S+/g,w=>W[w]!=null?W[w]:w);
- if(/التالي|بعده/.test(s))return step(1);if(/السابق|رجوع/.test(s))return step(-1);
- if(/امسح|مسح/.test(s)){if(cur)setCell(cur,'');return}
- const nums=(s.match(/\d+(\.\d+)?/g)||[]).map(Number).filter(v=>v<=20);
- if(!cur)mark(numInputs().find(x=>x.value==='')||numInputs()[0]);
- if(!nums.length){const nm=t.replace(/[.،,!؟?]+$/,'').trim();if(!nm)return;let i=rows.findIndex(r=>'r'+r.id===cur.closest('tr').id);if(rows[i].name&&cur.dataset.f!=='name'){i=rows.findIndex((r,k)=>k>i&&!r.name);if(i<0){ensure(rows.length+1);body();i=rows.length-1}}const row=$('r'+rows[i].id);setCell(row.querySelector('[data-f=name]'),nm);mark(row.querySelector('input[type=number]'));toast('👤 '+nm);return}
+function speech(alts){if(!cur)mark(numInputs().find(x=>x.value==='')||numInputs()[0]);const exp=cur?.type==='number',ps=alts.map(parse);
+ const p=ps.find(x=>exp?x.nums.length&&!x.name:x.name&&!x.nums.length)||ps.find(x=>x.nums.length||x.name||x.cmd)||ps[0];
+ if(p.cmd==='next')return step(1);if(p.cmd==='prev')return step(-1);if(p.cmd==='clear'){if(cur)setCell(cur,'');return}
+ if(!p.name&&!p.nums.length)return toast('لم أفهم: '+alts[0]);
+ if(p.name){let i=rows.findIndex(r=>'r'+r.id===cur.closest('tr').id);if(rows[i].name&&cur.dataset.f!=='name'){i=rows.findIndex((r,k)=>k>i&&!r.name);if(i<0){ensure(rows.length+1);body();i=rows.length-1}}const row=$('r'+rows[i].id);setCell(row.querySelector('[data-f=name]'),p.name);mark(row.querySelector('input[type=number]'))}
  if(cur.dataset.f==='name')step(1);
- nums.forEach(v=>{if(cur.type!=='number')step(1);setCell(cur,v);const a=numInputs();const nx=a[a.indexOf(cur)+1];if(nx)mark(nx);else{addRows(1);mark(numInputs()[a.length])}});
- toast('🎤 '+nums.join(' · '))}
+ p.nums.forEach(v=>{if(cur.type!=='number')step(1);setCell(cur,v);const a=numInputs();const nx=a[a.indexOf(cur)+1];if(nx)mark(nx);else{addRows(1);mark(numInputs()[a.length])}});
+ toast('🎤 '+[p.name&&'👤 '+p.name,p.nums.join(' · ')].filter(Boolean).join('  '))}
 function mic(){const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S)return toast('المتصفح لا يدعم الإملاء — استعمل Chrome');if(on){on=false;rec.stop();return ui()}
- rec=new S();rec.lang='ar-DZ';rec.continuous=true;rec.interimResults=false;rec.onresult=e=>speech(e.results[e.results.length-1][0].transcript);
+ rec=new S();rec.lang='ar-DZ';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;rec.onresult=e=>{const r=e.results[e.results.length-1];if(!r.isFinal){$('it').textContent='… '+r[0].transcript;return}$('it').textContent='';speech(Array.from({length:r.length},(_,i)=>r[i].transcript))};
  rec.onerror=e=>{if(e.error==='not-allowed'){on=false;ui();toast('اسمح باستعمال الميكروفون')}};rec.onend=()=>{if(on)try{rec.start()}catch(_){}};
  try{rec.start();on=true;ui();if(!cur)mark(numInputs().find(x=>x.value===''))}catch(_){toast('تعذّر تشغيل الميكروفون')}}
 function ui(){$('micB').classList.toggle('on',on);$('micB').textContent=on?'⏹️ إيقاف الإملاء':'🎤 إملاء صوتي';$('vh').classList.toggle('on',on)}
@@ -192,8 +208,9 @@ function stats(){const a=rows.map(avg).filter(x=>x!=null),n=a.length;if(!n){$('s
 /* حفظ */
 function save(){try{localStorage.setItem('grades_v2',JSON.stringify({rows,nid,fm:F(),tn:$('tn').value,sn:$('sn').value,sem:$('sem').value,lv:$('lv').value,cl:$('cl').value}))}catch(_){}}
 (function(){$('dt').value=new Date().toISOString().split('T')[0];let d=null;try{d=JSON.parse(localStorage.getItem('grades_v2'))}catch(_){}
- if(d&&d.rows?.length){rows=d.rows;nid=d.nid;$('fm').value=d.fm;$('tn').value=d.tn||'';$('sn').value=d.sn||'';$('sem').value=d.sem||'2';$('lv').value=d.lv||'';$('cl').value=d.cl||'';body()}else{$('sem').value='2';addRows(15)}})();
+ if(d&&d.rows?.length){rows=d.rows;rows.forEach(r=>r.name=String(r.name||'').replace(/[.،,!؟?]+\s*$/,'').trim());nid=d.nid;$('fm').value=d.fm;$('tn').value=d.tn||'';$('sn').value=d.sn||'';$('sem').value=d.sem||'2';$('lv').value=d.lv||'';$('cl').value=d.cl||'';body()}else{$('sem').value='2';addRows(15)}})();
 </script>
 </body>
 </html>
+
 
